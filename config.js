@@ -1,0 +1,1 @@
+window.FIREBASE_CONFIG={apiKey:"AIzaSyATkxMr4sBB49REb5D41rFyVwsDdZ5mSTc",authDomain:"panelim-f8b61.firebaseapp.com",projectId:"panelim-f8b61",storageBucket:"panelim-f8b61.firebasestorage.app",messagingSenderId:"513539604193",appId:"1:513539604193:web:1f78f9bd0cb355f89981a0"};
