@@ -679,42 +679,12 @@ function qns(){let t=$('#qn1').value.trim();if(!t)return;S.notes.push({id:uid(),
 $('#fm').innerHTML=FM.map(m=>`<button class="ft" onclick="fab();${m[2]}"><span>${m[1]}</span>${m[0]}</button>`).join('');
 lockChk();
 window.__boot=boot;
-</script><div id="gate"></div><script>{
-/* Panelim: Firebase köprüsü. Paneldeki claude.use('db'/'user') çağrılarını Firestore'a bağlar. */
-const G=document.getElementById('gate');
-const gs=document.createElement('style');gs.textContent=`#gate{position:fixed;inset:0;z-index:100;background:var(--bg,#f6f6f7);color:var(--t,#0f172a);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif}#gate.off{display:none}#gate .gc{max-width:360px;width:100%;text-align:center}#gate h1{font-size:26px;margin:0 0 8px;letter-spacing:-.02em}#gate p{color:var(--m,#64748b);font-size:15px;line-height:1.5}#gate button,#gate label.gb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--t,#0f172a);color:var(--c,#fff);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:10px}#gate .sec{background:transparent;color:var(--m,#64748b);text-decoration:underline}#imb{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:40;background:var(--t,#0f172a);color:var(--c,#fff);padding:10px 12px 10px 16px;border-radius:16px;font-size:14px;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);box-shadow:0 10px 30px #0003}#imb label{background:var(--c,#fff);color:var(--t,#0f172a);border-radius:999px;padding:7px 12px;font-weight:600;cursor:pointer;white-space:nowrap}#imb button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}`;document.head.appendChild(gs);
-const show=h=>{G.className='';G.innerHTML='<div class="gc">'+h+'</div>'};
-const esc=x=>String(x&&x.message||x).replace(/[<>&]/g,'');
-let gateDone=false;
-const fail=e=>{if(gateDone)return;show('<h1>Panelim</h1><p>Bir sorun oluştu:</p><p style="font-size:13px;word-break:break-word">'+esc(e)+'</p><button onclick="location.reload()">Yeniden dene</button>')};
-window.addEventListener('error',e=>fail(e.message||e.error));
-window.addEventListener('unhandledrejection',e=>fail(e.reason));
-show('<h1>Panelim</h1><p>Yükleniyor…</p>');
-setTimeout(()=>{if(!gateDone&&/Yükleniyor/.test(G.innerText))show('<h1>Panelim</h1><p>Yükleme uzun sürdü. İnternet bağlantını kontrol edip yeniden dene.</p><button onclick="location.reload()">Yeniden dene</button>')},12000);
-if(!window.FIREBASE_CONFIG||!window.firebase){show('<h1>Panelim</h1><p>Yapılandırma eksik. config.js dosyası bulunamadı.</p>')}else try{
-firebase.initializeApp(window.FIREBASE_CONFIG);
-const auth=firebase.auth(),fs=firebase.firestore();
-try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
-let user=null,booted=false;
-const wrapDoc=ref=>({get:async()=>{const s=await ref.get();return{exists:s.exists,data:()=>s.data()}},set:d=>ref.set(d),delete:()=>ref.delete()});
-const colFor=p=>{const m=/^data\/users\/([^/]+)$/.exec(p);const uid=m?m[1]:user.uid;const c=fs.collection('users').doc(uid).collection('d');return{doc:id=>wrapDoc(c.doc(id))}};
-window.claude={use:async k=>{if(k==='db')return{collection:colFor};if(k==='user')return{id:async()=>user&&user.uid};return null}};
-const signIn=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(e&&/popup/i.test(e.code||''))(sessionStorage.setItem('pr','1'),await auth.signInWithRedirect(p));else show('<h1>Panelim</h1><p>Giriş yapılamadı: '+String(e&&e.message||e).replace(/[<>&]/g,'')+'</p><button id="gi">Tekrar dene</button>'),document.getElementById('gi').onclick=signIn}};
-const login=()=>{gateDone=true;show('<h1>Panelim</h1><p>Kişisel yönetim panelin. Verilerin Google hesabına bağlı ve yalnızca sen görebilirsin.</p><button id="gi">Google ile giriş yap</button>');document.getElementById('gi').onclick=signIn};
-const live=()=>{fs.collection('users').doc(user.uid).collection('d').doc('state').onSnapshot(s=>{if(!s.exists||s.metadata.hasPendingWrites)return;try{if(typeof ready==='undefined'||!ready)return;}catch(e){return}let R;try{R=JSON.parse(s.data().s)}catch(e){return}if((R.u||0)>(S.u||0)&&has(R)){S=Object.assign(def(),R);try{localStorage.setItem('panel_v2',JSON.stringify(S))}catch(e){}if(!document.querySelector('#md.on,#dlg.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();else window.__pend=1}},()=>{})};
-document.addEventListener('focusout',()=>{if(window.__pend){window.__pend=0;setTimeout(()=>{if(!document.querySelector('#md.on,#dlg.on'))render()},300)}});
-const importBanner=async()=>{try{const s=await fs.collection('users').doc(user.uid).collection('d').doc('state').get();if(s.exists)return}catch(e){return}const b=document.createElement('div');b.id='imb';b.innerHTML='<span>Eski panelden indirdiğin yedeği yükle</span><label>Yedeği seç<input type="file" accept=".json,application/json" hidden></label><button aria-label="Kapat">×</button>';document.body.appendChild(b);b.querySelector('input').onchange=e=>{const f=e.target.files[0];if(f){imp(f);b.remove()}};b.querySelector('button').onclick=()=>b.remove()};
-if(sessionStorage.getItem('pr')){sessionStorage.removeItem('pr');auth.getRedirectResult().catch(()=>{})}
-auth.onAuthStateChanged(async u=>{if(!u){if(booted)location.reload();else login();return}user=u;if(booted)return;booted=true;gateDone=true;G.className='off';G.innerHTML='';await importBanner();try{await window.__boot()}catch(e){}live()});
-}catch(e){fail(e)}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
 </script></body></html>
 
-<div id="gate"></div><script>{
+<div id="pgate"></div><script>{
 /* Panelim: Firebase köprüsü. Paneldeki claude.use('db'/'user') çağrılarını Firestore'a bağlar. */
-const G=document.getElementById('gate');
-const gs=document.createElement('style');gs.textContent=`#gate{position:fixed;inset:0;z-index:100;background:var(--bg,#f6f6f7);color:var(--t,#0f172a);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif}#gate.off{display:none}#gate .gc{max-width:360px;width:100%;text-align:center}#gate h1{font-size:26px;margin:0 0 8px;letter-spacing:-.02em}#gate p{color:var(--m,#64748b);font-size:15px;line-height:1.5}#gate button,#gate label.gb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--t,#0f172a);color:var(--c,#fff);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:10px}#gate .sec{background:transparent;color:var(--m,#64748b);text-decoration:underline}#imb{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:40;background:var(--t,#0f172a);color:var(--c,#fff);padding:10px 12px 10px 16px;border-radius:16px;font-size:14px;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);box-shadow:0 10px 30px #0003}#imb label{background:var(--c,#fff);color:var(--t,#0f172a);border-radius:999px;padding:7px 12px;font-weight:600;cursor:pointer;white-space:nowrap}#imb button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}`;document.head.appendChild(gs);
+const G=document.getElementById('pgate');
+const gs=document.createElement('style');gs.textContent=`#pgate{position:fixed;inset:0;z-index:100;background:var(--bg,#f6f6f7);color:var(--t,#0f172a);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif}#pgate.off{display:none}#pgate .gc{max-width:360px;width:100%;text-align:center}#pgate h1{font-size:26px;margin:0 0 8px;letter-spacing:-.02em}#pgate p{color:var(--m,#64748b);font-size:15px;line-height:1.5}#pgate button,#pgate label.gb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--t,#0f172a);color:var(--c,#fff);font:600 15px Inter,system-ui,sans-serif;cursor:pointer;margin-top:10px}#pgate .sec{background:transparent;color:var(--m,#64748b);text-decoration:underline}#imb{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:40;background:var(--t,#0f172a);color:var(--c,#fff);padding:10px 12px 10px 16px;border-radius:16px;font-size:14px;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 24px);box-shadow:0 10px 30px #0003}#imb label{background:var(--c,#fff);color:var(--t,#0f172a);border-radius:999px;padding:7px 12px;font-weight:600;cursor:pointer;white-space:nowrap}#imb button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}`;document.head.appendChild(gs);
 const show=h=>{G.className='';G.innerHTML='<div class="gc">'+h+'</div>'};
 const esc=x=>String(x&&x.message||x).replace(/[<>&]/g,'');
 let gateDone=false;
