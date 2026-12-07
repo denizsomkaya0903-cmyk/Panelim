@@ -707,7 +707,7 @@ const live=()=>{fs.collection('users').doc(user.uid).collection('d').doc('state'
 document.addEventListener('focusout',()=>{if(window.__pend){window.__pend=0;setTimeout(()=>{if(!document.querySelector('#md.on,#dlg.on'))render()},300)}});
 const importBanner=async()=>{try{const s=await fs.collection('users').doc(user.uid).collection('d').doc('state').get();if(s.exists)return}catch(e){return}const b=document.createElement('div');b.id='imb';b.innerHTML='<span>Eski panelden indirdiğin yedeği yükle</span><label>Yedeği seç<input type="file" accept=".json,application/json" hidden></label><button aria-label="Kapat">×</button>';document.body.appendChild(b);b.querySelector('input').onchange=e=>{const f=e.target.files[0];if(f){imp(f);b.remove()}};b.querySelector('button').onclick=()=>b.remove()};
 if(sessionStorage.getItem('pr')){sessionStorage.removeItem('pr');auth.getRedirectResult().catch(()=>{})}
-auth.onAuthStateChanged(async u=>{if(!u){if(booted)location.reload();else login();return}user=u;if(booted)return;booted=true;gateDone=true;G.className='off';G.innerHTML='';await importBanner();try{await window.__boot()}catch(e){}live()});
+auth.onAuthStateChanged(async u=>{if(!u){if(booted)location.reload();else login();return}user=u;if(booted)return;booted=true;gateDone=true;G.className='off';G.innerHTML='';importBanner();try{await window.__boot()}catch(e){try{render()}catch(_){}const b=document.createElement('div');b.id='imb';b.innerHTML='<span>Bulut bağlantı hatası: '+esc(e)+'</span><button aria-label="Kapat">×</button>';document.body.appendChild(b);b.querySelector('button').onclick=()=>b.remove()}live()});
 }catch(e){fail(e)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
